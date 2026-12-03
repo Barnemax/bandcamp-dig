@@ -17,9 +17,9 @@ export default defineContentScript({
     const darkModeHandler = new DarkModeHandler()
 
     window.addEventListener('load', async () => {
-      // Maybe apply dark mode to menu bar after load (it's a shadow DOM element)
+      // Web components (menu bar, footer) are shadow DOM: switch them to Bandcamp's native dark theme after load
       if (darkModeHandler.isDarkModeApplied) {
-        darkModeHandler.updateMenuBarDarkMode()
+        darkModeHandler.applyWebComponentsDarkTheme()
       }
 
       if (shouldLoadExtensionFeatures() === false) {

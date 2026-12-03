@@ -32,43 +32,21 @@ export class DarkModeHandler {
     }
   }
 
-  public updateMenuBarDarkMode(): void {
-    // Inject style within menu-bar element (it's menu-bar tag, custom element)
-    const menuBar = document.querySelector('menu-bar')
-    if (menuBar) {
-      const target: ShadowRoot | Element = (menuBar as HTMLElement).shadowRoot ?? menuBar
+  public applyWebComponentsDarkTheme(): void {
+    // Bandcamp's web components (menu-bar, page-footer...) ship their own dark theme under [data-theme=dark],
+    // scoped to their shadow root. Flagging the shadow root's top-level wrapper(s) switches every descendant,
+    // pop-ups and dialogs included, to Bandcamp's native dark tokens. Vue doesn't manage this attribute, so
+    // re-renders keep it.
+    for (const host of document.querySelectorAll('menu-bar, page-footer')) {
+      const root = host.shadowRoot
+      if (!root) {
+        continue
+      }
 
-      if (!target.querySelector('#bcd-menubar-dark')) {
-        const style = document.createElement('style')
-        style.id = 'bcd-menubar-dark'
-        // Bandcamp's :host tokens are light-only, so pop-ups (account, search results...) render white.
-        // Overriding at :host lets derived tokens (elevated backgrounds, page text) resolve to dark.
-        style.textContent = `
-          :host {
-            --default-background-color: var(--bcd-dm-bg) !important;
-            --default-foreground-color: var(--bcd-dm-text) !important;
-            --transparency-8: var(--transparency-light-8) !important;
-            --page-text-color-secondary: var(--transparency-light-72) !important;
-            --inverted-background-color: var(--bcd-dm-bg-lighter) !important;
-          }
-
-          .menu-bar {
-            background-color: var(--bcd-dm-bg) !important;
-          }
-
-          .site-search-form input[type="search"] {
-            --input-background-color: var(--bcd-dm-bg-lighter) !important;
-          }
-
-          .site-search-form input[type="search"]::placeholder {
-            color: var(--bcd-dm-text) !important;
-          }
-
-          .sub-nav .g-button, .feed .g-button, .collection .g-button {
-            --g-button-text-color: var(--bcd-dm-text) !important;
-          }
-        `
-        target.appendChild(style)
+      for (const child of root.children) {
+        if (child.tagName !== 'STYLE') {
+          child.setAttribute('data-theme', 'dark')
+        }
       }
     }
 
